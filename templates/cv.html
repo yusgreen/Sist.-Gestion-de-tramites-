@@ -1,14 +1,14 @@
 {% extends 'base_staff.html' %}{% block title %}Currículos{% endblock %}
 {% block body %}
 <div class="head"><div><h1 style="font-size:2rem">Preselección de currículos</h1><p>Ordena a los postulantes según su parecido con el perfil del puesto. No usa sexo, edad ni lugar de origen. La decisión final es del comité.</p></div></div>
-<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-<div class="panel"><form method="post" enctype="multipart/form-data">
-<div class="field"><label for="perfil">Perfil del puesto</label><textarea id="perfil" name="perfil" rows="5">{{ perfil }}</textarea></div>
+<div class="split even">
+<div class="panel"><form method="post" enctype="multipart/form-data" data-draft{% if resultado %} data-draft-enviado="1"{% endif %}>
+<div class="field"><label for="perfil">Perfil del puesto</label><textarea id="perfil" name="perfil" rows="5" placeholder="Describe el puesto: funciones, tecnologías y experiencia...">{{ perfil }}</textarea></div>
 <div class="field"><span class="label">Currículos</span><label class="dropzone" data-dropzone><input type="file" name="cvs" multiple accept=".txt"><strong>Arrastra los currículos aquí o toca para elegirlos</strong><span>Archivos de texto (.txt)</span></label><ul class="filelist"></ul>
 <p class="hint">Si no subes ninguno, se usan 5 postulantes de ejemplo.</p></div>
 <button class="btn" type="submit">Ordenar postulantes</button></form></div>
 <div class="panel"><h2>Resultado</h2>
 {% if resultado %}<div class="bars rank">{% for n, s in resultado %}<div class="bar {{ 'top3' if loop.index <= 3 }}"><span><b>{{ loop.index }}.</b> {{ n }}</span><div class="meter"><i style="width:{{ (s*100)|round|int }}%"></i></div><b>{{ (s*100)|round|int }}%</b></div>{% endfor %}</div>
 <p class="hint" style="margin-top:16px">El porcentaje indica cuánto se parece el currículo al perfil. Revisa siempre los currículos completos antes de decidir.</p>
-{% else %}<p class="muted">Aquí verás el orden sugerido cuando presiones “Ordenar postulantes”.</p>{% endif %}</div></div>
+{% else %}<div class="empty"><svg width="112" height="92" viewBox="0 0 112 92" aria-hidden="true" style="margin-bottom:10px"><rect x="12" y="10" width="88" height="14" rx="7" fill="var(--line-2)"/><rect x="12" y="34" width="66" height="14" rx="7" fill="var(--line-2)"/><rect x="12" y="58" width="44" height="14" rx="7" fill="var(--line-2)"/><circle cx="88" cy="64" r="17" fill="var(--maiz)" opacity=".18"/><path d="M88 54l3.2 6.4 7 1-5 4.9 1.2 7-6.4-3.4-6.4 3.4 1.2-7-5-4.9 7-1z" fill="var(--maiz)"/></svg><b>Aún no hay resultados</b>Sube los currículos y presiona “Ordenar postulantes”.</div>{% endif %}</div></div>
 {% endblock %}

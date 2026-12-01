@@ -7,12 +7,20 @@ import config
 import db
 
 
+def _limpio(valor, alto=200):
+    """Quita saltos de linea y caracteres de control (evita inyeccion de cabeceras)."""
+    return " ".join(str(valor or "").split())[:alto]
+
+
 def _enviar_correo(destino, asunto, mensaje):
+    destino = _limpio(destino, 254)
+    if "@" not in destino:
+        return "error: destino invalido"
     if not config.SMTP_HOST:
         return "simulado (sin SMTP_HOST)"
     try:
         msg = EmailMessage()
-        msg["From"], msg["To"], msg["Subject"] = config.SMTP_FROM, destino, asunto
+        msg["From"], msg["To"], msg["Subject"] = config.SMTP_FROM, destino, _limpio(asunto, 150)
         msg.set_content(mensaje)
         with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=10) as s:
             s.starttls()
@@ -30,7 +38,11 @@ def _enviar_mensajeria(canal, destino, mensaje):
 
 
 def notificar(tramite_id, nombre, email, telefono, asunto, mensaje):
-    texto = f"Hola {nombre}. {mensaje}"
+    nombre = _limpio(nombre, 120)
+    email = _limpio(email, 254)
+    telefono = _limpio(telefono, 20)
+    texto = f"Hola {nombre}. {_limpio(mensaje, 1000)}"
+    asunto = _limpio(asunto, 150)
     envios = [("portal", "portal", "registrado")]
     if email:
         envios.append(("correo", email, _enviar_correo(email, asunto, texto)))

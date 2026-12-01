@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: tramites-yau
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: PANEL_USER
+        value: personal
+      # Render pedira estos valores al crear el servicio (no los dejes vacios)
+      - key: PANEL_PASSWORD
+        sync: false
+      - key: DNI_SALT
+        sync: false
+      # Disco persistente (solo planes de pago). Descomenta el bloque `disk`
+      # y estas variables para que los tramites sobrevivan a los despliegues:
+      # - key: DB_PATH
+      #   value: /var/data/tramites.db
+    # disk:
+    #   name: datos
+    #   mountPath: /var/data
+    #   sizeGB: 1

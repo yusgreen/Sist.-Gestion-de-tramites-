@@ -1,0 +1,7 @@
+{% extends 'base_public.html' %}{% block title %}Página no encontrada{% endblock %}
+{% block body %}
+<section class="intro"><h1>404 · Página no encontrada</h1><p>La dirección que buscas no existe o fue movida.</p></section>
+<div class="panel" style="max-width:520px">
+  <p>Puedes volver al <a href="{{ url_for('index') }}">inicio</a> o <a href="{{ url_for('consulta') }}">consultar tu trámite</a>.</p>
+</div>
+{% endblock %}

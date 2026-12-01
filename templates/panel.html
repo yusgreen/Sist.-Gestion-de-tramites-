@@ -1,24 +1,26 @@
 {% extends 'base_staff.html' %}{% block title %}Cola de trámites{% endblock %}
 {% block body %}
-<div class="head"><div><h1 style="font-size:2rem">Cola de trámites</h1><p>Ordenados por probabilidad de ser críticos. Se recalculan cada vez que abres esta página.</p></div></div>
+<div class="head"><div><h1 style="font-size:2rem">Cola de trámites</h1><p>Ordenados por probabilidad de ser críticos. Se recalculan cada vez que abres esta página. <span class="muted">· Actualizado el {{ actualizado }}</span></p></div></div>
 <div class="toolbar" id="cola"><div class="chips" role="group" aria-label="Filtrar trámites">
 <button class="chip" data-filtro="todos" aria-pressed="true">Todos<b>{{ resumen.total }}</b></button>
 <button class="chip alerta" data-filtro="critico" aria-pressed="false">Críticos<b>{{ resumen.criticos }}</b></button>
 <button class="chip alerta" data-filtro="vencido" aria-pressed="false">Fuera de plazo<b>{{ resumen.vencidos }}</b></button>
 <button class="chip" data-filtro="observado" aria-pressed="false">Observados<b>{{ resumen.observados }}</b></button></div>
-<div class="search"><label class="sr-only" for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Buscar por código, nombre o trámite" style="padding:9px 14px"></div></div>
+<div class="ordenar"><label class="sr-only" for="ordenar">Ordenar por</label><select id="ordenar" aria-label="Ordenar trámites"><option value="prioridad">Prioridad</option><option value="plazo">Días transcurridos</option><option value="nombre">Nombre A-Z</option></select></div>
+<div class="search"><label class="sr-only" for="buscar">Buscar</label><input id="buscar" type="search" placeholder="Buscar código o nombre" style="padding:9px 14px"></div></div>
 <div class="tablewrap"><table><thead><tr><th>Trámite</th><th>Plazo</th><th>Prioridad</th><th>Estado</th><th><span class="sr-only">Acción</span></th></tr></thead><tbody>
 {% for i in items %}{% set pct = (i.transcurridos / i.plazo * 100)|round|int %}{% set tarde = i.transcurridos > i.plazo %}
-<tr data-row data-critico="{{ 1 if i.critico else 0 }}" data-vencido="{{ 1 if tarde else 0 }}" data-observado="{{ 1 if i.t.estado == 'Observado' else 0 }}" data-texto="{{ (i.t.codigo ~ ' ' ~ i.t.nombre ~ ' ' ~ i.t.tipo)|lower }}">
-<td><b>{{ i.t.codigo }}</b><span class="sub">{{ i.t.nombre }} · {{ i.t.tipo|tipo }}</span></td>
-<td style="min-width:170px"><div class="meter {{ 'hot' if tarde else ('warn' if pct >= 70 else '') }}" role="img" aria-label="{{ i.transcurridos }} de {{ i.plazo }} días"><i style="width:{{ [pct,100]|min }}%"></i></div>
+<tr data-row data-prioridad="{{ (i.prob*100)|round|int }}" data-plazo="{{ i.transcurridos }}" data-nombre="{{ i.t.nombre|lower }}" data-critico="{{ 1 if i.critico else 0 }}" data-vencido="{{ 1 if tarde else 0 }}" data-observado="{{ 1 if i.t.estado == 'Observado' else 0 }}" data-texto="{{ (i.t.codigo ~ ' ' ~ i.t.nombre ~ ' ' ~ i.t.tipo)|lower }}">
+<td data-label="Trámite"><b>{{ i.t.codigo }}</b><span class="sub">{{ i.t.nombre }} · {{ i.t.tipo|tipo }}</span></td>
+<td data-label="Plazo" style="min-width:170px"><div class="meter {{ 'hot' if tarde else ('warn' if pct >= 70 else '') }}" role="img" aria-label="{{ i.transcurridos }} de {{ i.plazo }} días"><i style="width:{{ [pct,100]|min }}%"></i></div>
 <div class="meter-l"><span>{{ i.transcurridos }} de {{ i.plazo }} días</span>{% if tarde %}<span class="late">+{{ i.transcurridos - i.plazo }}</span>{% endif %}</div></td>
-<td style="min-width:170px"><span class="pill {{ 'crit' if i.critico else 'norm' }}">{{ 'Crítico' if i.critico else 'Normal' }}</span><div class="meter-l"><span>{{ (i.prob*100)|round|int }}% · atender en ~{{ i.dias }} d</span></div></td>
-<td><span class="pill s-{{ i.t.estado|replace(' ','-') }}">{{ i.t.estado|estado }}</span></td>
-<td><button class="btn ghost small" data-abrir data-action="{{ url_for('cambiar', tid=i.t.id) }}" data-codigo="{{ i.t.codigo }}" data-estado="{{ i.t.estado }}">Actualizar</button></td></tr>
+<td data-label="Prioridad" style="min-width:170px"><span class="pill {{ 'crit' if i.critico else 'norm' }}">{{ 'Crítico' if i.critico else 'Normal' }}</span><div class="meter-l"><span>{{ (i.prob*100)|round|int }}% · atender en ~{{ i.dias }} d</span></div></td>
+<td data-label="Estado"><span class="pill s-{{ i.t.estado|replace(' ','-') }}">{{ i.t.estado|estado }}</span></td>
+<td data-label="Acción"><button class="btn ghost small" data-abrir data-action="{{ url_for('cambiar', tid=i.t.id) }}" data-codigo="{{ i.t.codigo }}" data-estado="{{ i.t.estado }}">Actualizar</button></td></tr>
 {% endfor %}</tbody></table>
-{% if not items %}<div class="empty"><b>No hay trámites abiertos</b>Cuando un ciudadano registre uno, aparecerá aquí.</div>{% endif %}
+{% if not items %}<div class="empty"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" style="margin-bottom:8px"><rect x="18" y="22" width="60" height="52" rx="8" fill="var(--line-2)"/><rect x="28" y="34" width="40" height="6" rx="3" fill="var(--line)"/><rect x="28" y="46" width="30" height="6" rx="3" fill="var(--line)"/><rect x="28" y="58" width="22" height="6" rx="3" fill="var(--maiz)" opacity=".6"/></svg><b>No hay trámites abiertos</b>Cuando un ciudadano registre uno, aparecerá aquí.</div>{% endif %}
 <div class="empty" id="sin-resultados" hidden><b>Ningún trámite coincide</b>Prueba con otro filtro o con otra búsqueda.</div></div>
+<div class="pager no-print" id="pager"><button class="btn ghost small" id="pag-prev" type="button">Anterior</button><span id="pager-info" class="muted"></span><button class="btn ghost small" id="pag-next" type="button">Siguiente</button></div>
 <dialog id="estado-dialog"><form method="post"><h2>Actualizar <span data-codigo class="mono"></span></h2>
 <div class="field"><label for="estado">Nuevo estado</label><select id="estado" name="estado">{% for e in estados %}<option value="{{ e }}">{{ e|estado }}</option>{% endfor %}</select></div>
 <div class="field"><label for="detalle">Mensaje para el ciudadano</label><textarea id="detalle" name="detalle" rows="3"></textarea><p class="hint">Se envía por portal, correo, SMS y WhatsApp si el ciudadano los indicó.</p></div>

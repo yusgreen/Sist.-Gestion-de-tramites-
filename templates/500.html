@@ -1,0 +1,8 @@
+{% extends 'base_public.html' %}{% block title %}Error del servidor{% endblock %}
+{% block body %}
+<section class="intro"><h1>500 · Algo salió mal</h1><p>Ocurrió un error inesperado. Inténtalo de nuevo en unos momentos.</p></section>
+<div class="panel" style="max-width:520px">
+  <p>Si el problema persiste, comunícate con el área de sistemas de la municipalidad.</p>
+  <a class="btn" href="{{ url_for('index') }}">Volver al inicio</a>
+</div>
+{% endblock %}

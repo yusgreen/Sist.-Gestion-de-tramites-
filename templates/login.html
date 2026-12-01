@@ -1,9 +1,53 @@
 {% extends 'base_public.html' %}{% block title %}Ingreso del personal{% endblock %}
 {% block body %}
-<div style="max-width:440px;margin:24px auto 0"><h1 style="font-size:2rem">Ingreso del personal</h1><p class="muted">Solo para personal autorizado de la municipalidad.</p>
-<div class="panel"><form method="post">
-<div class="field"><label for="usuario">Usuario</label><input id="usuario" name="usuario" autocomplete="username" required autofocus></div>
-<div class="field"><label for="clave">Clave</label><input id="clave" name="clave" type="password" autocomplete="current-password" required>
-<p class="hint"><button type="button" class="btn-link" data-toggle-pass="clave">Mostrar</button></p></div>
-<button class="btn" type="submit" style="width:100%">Ingresar</button></form></div></div>
+<div class="login-split">
+  <div class="panel">
+    <h1 style="font-size:1.6rem;margin-bottom:4px">Ingreso del personal</h1>
+    <p class="muted" style="margin-bottom:16px">Solo para personal autorizado de la municipalidad.</p>
+    <form method="post">
+      <div class="field"><label for="usuario">Usuario</label><input id="usuario" name="usuario" autocomplete="username" placeholder="personal" required autofocus></div>
+      <div class="field"><label for="clave">Clave</label><input id="clave" name="clave" type="password" autocomplete="current-password" placeholder="Tu clave" required>
+      <p class="hint"><button type="button" class="btn-link" data-toggle-pass="clave">Mostrar</button></p></div>
+      <button class="btn" type="submit" style="width:100%">Ingresar</button>
+    </form>
+  </div>
+  <div class="login-art">
+    <svg width="360" height="360" viewBox="0 0 320 320" aria-hidden="true">
+  <defs>
+    <linearGradient id="lockGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12806D"/><stop offset="1" stop-color="#0A4F42"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7C948"/><stop offset="1" stop-color="#E8A317"/>
+    </linearGradient>
+  </defs>
+  <circle cx="160" cy="160" r="132" fill="#DCEBE6"/>
+  <circle cx="160" cy="160" r="104" fill="#FFFFFF" opacity=".55"/>
+  <!-- tarjeta de acceso -->
+  <rect x="52" y="52" width="92" height="60" rx="12" fill="#FFFFFF" opacity=".95"/>
+  <circle cx="76" cy="74" r="11" fill="#0F6B5C" opacity=".45"/>
+  <rect x="94" y="68" width="36" height="7" rx="3.5" fill="#0F6B5C" opacity=".35"/>
+  <rect x="94" y="82" width="24" height="6" rx="3" fill="#0F6B5C" opacity=".25"/>
+  <rect x="64" y="96" width="66" height="6" rx="3" fill="#E8A317" opacity=".6"/>
+  <!-- llave -->
+  <g transform="rotate(-28 236 108)">
+    <circle cx="236" cy="108" r="20" fill="none" stroke="url(#goldGrad)" stroke-width="10"/>
+    <rect x="254" y="102" width="46" height="12" rx="6" fill="url(#goldGrad)"/>
+    <rect x="282" y="114" width="9" height="16" rx="4" fill="url(#goldGrad)"/>
+    <rect x="296" y="114" width="9" height="16" rx="4" fill="url(#goldGrad)"/>
+  </g>
+  <!-- candado -->
+  <path d="M122 154 v-28 a38 38 0 0 1 76 0 v28" fill="none" stroke="url(#lockGrad)" stroke-width="20" stroke-linecap="round"/>
+  <rect x="92" y="150" width="136" height="112" rx="24" fill="url(#lockGrad)"/>
+  <rect x="104" y="162" width="112" height="88" rx="18" fill="#FFFFFF" opacity=".08"/>
+  <circle cx="160" cy="196" r="19" fill="url(#goldGrad)"/>
+  <rect x="153" y="202" width="14" height="30" rx="7" fill="url(#goldGrad)"/>
+  <!-- detalles -->
+  <circle cx="62" cy="224" r="6" fill="#E8A317"/>
+  <circle cx="256" cy="226" r="9" fill="#0F6B5C" opacity=".28"/>
+  <circle cx="268" cy="72" r="5" fill="#0F6B5C" opacity=".35"/>
+  <rect x="180" y="236" width="42" height="8" rx="4" fill="#0F6B5C" opacity=".15"/>
+</svg>
+  </div>
+</div>
 {% endblock %}

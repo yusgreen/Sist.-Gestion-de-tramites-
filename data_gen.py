@@ -20,8 +20,12 @@ DOC_NOMBRES = {
 }
 
 LABEL_TIPO = {
-    "Licencia de edificacion": "Licencia de edificación", "Certificado de zonificacion": "Certificado de zonificación",
+    "Licencia de funcionamiento": "Licencia de funcionamiento",
+    "Licencia de edificacion": "Licencia de edificación",
+    "Certificado de zonificacion": "Certificado de zonificación",
+    "Fraccionamiento de arbitrios": "Fraccionamiento de arbitrios",
     "Constancia de posesion": "Constancia de posesión",
+    "Constancia de no adeudo": "Constancia de no adeudo",
 }
 
 VOCAB = {

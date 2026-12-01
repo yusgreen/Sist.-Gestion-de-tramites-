@@ -1,6 +1,7 @@
 """Modelos de Machine Learning del sistema (entrenamiento, carga y prediccion)."""
 import json
 import os
+import threading
 
 import joblib
 import numpy as np
@@ -23,6 +24,7 @@ from data_gen import TIPOS, generar_documentos, generar_tramites
 NUM = ["plazo", "dias_transcurridos", "num_derivaciones", "docs_faltantes", "carga_area", "ratio_plazo"]
 CAT = ["tipo"]
 _modelos = {}
+_lock = threading.Lock()
 
 
 def features(df):
@@ -78,10 +80,12 @@ def entrenar():
 
 def _cargar(nombre):
     if nombre not in _modelos:
-        ruta = os.path.join(config.MODELS_DIR, f"{nombre}.joblib")
-        if not os.path.exists(ruta):
-            entrenar()
-        _modelos[nombre] = joblib.load(ruta)
+        with _lock:
+            if nombre not in _modelos:
+                ruta = os.path.join(config.MODELS_DIR, f"{nombre}.joblib")
+                if not os.path.exists(ruta):
+                    entrenar()
+                _modelos[nombre] = joblib.load(ruta)
     return _modelos[nombre]
 
 
@@ -89,8 +93,13 @@ def metricas_modelos():
     ruta = os.path.join(config.MODELS_DIR, "metricas.json")
     if not os.path.exists(ruta):
         entrenar()
-    with open(ruta) as f:
-        return json.load(f)
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        entrenar()
+        with open(ruta, encoding="utf-8") as f:
+            return json.load(f)
 
 
 def evaluar_tramites(filas):
@@ -99,7 +108,7 @@ def evaluar_tramites(filas):
     if not filas:
         return []
     df = pd.DataFrame(filas)
-    df["plazo"] = df["tipo"].map(lambda t: TIPOS[t]["plazo"])
+    df["plazo"] = df["tipo"].map(lambda t: TIPOS.get(t, {}).get("plazo", 15))
     X = features(df)
     probs = _cargar("prioridad").predict_proba(X)[:, 1]
     dias = _cargar("tiempo").predict(X)
@@ -111,7 +120,7 @@ def clasificar_documento(texto):
     if not texto or not texto.strip():
         return "desconocido", 0.0
     clf = _cargar("documentos")
-    proba = clf.predict_proba([texto])[0]
+    proba = clf.predict_proba([texto[:50000]])[0]
     i = int(np.argmax(proba))
     return str(clf.classes_[i]), float(proba[i])
 
@@ -122,8 +131,15 @@ def documentos_faltantes(tipo, clases_detectadas):
 
 def rankear_cvs(perfil, cvs):
     """Preseleccion por similitud de texto con el perfil. Solo ordena: la decision final es humana."""
+    cvs = {k: v for k, v in cvs.items() if (v or "").strip()}
+    if not cvs:
+        return []
     nombres, textos = list(cvs), list(cvs.values())
-    vec = TfidfVectorizer(sublinear_tf=True).fit([perfil] + textos)
-    sims = cosine_similarity(vec.transform([perfil]), vec.transform(textos))[0]
+    perfil = (perfil or "").strip() or " ".join(textos)
+    try:
+        vec = TfidfVectorizer(sublinear_tf=True).fit([perfil] + textos)
+        sims = cosine_similarity(vec.transform([perfil]), vec.transform(textos))[0]
+    except ValueError:
+        return [(n, 0.0) for n in cvs]
     orden = np.argsort(-sims)
     return [(nombres[i], float(sims[i])) for i in orden]

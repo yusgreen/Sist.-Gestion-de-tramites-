@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+tramites.db
+tramites.db-wal
+tramites.db-shm
+.secret_key
+.env
+_shots/
